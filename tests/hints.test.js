@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { nextHint } from '../src/hints.js';
+import { nextHint, solveLogically } from '../src/hints.js';
 import { solve, emptyBoard } from '../src/solver.js';
 
 // Board with a naked single at a known position
@@ -124,4 +124,59 @@ test('naked single message mentions technique name', () => {
   const hint = nextHint(board);
   assert.ok(hint.message.en.includes('Naked Single'));
   assert.ok(hint.message.ja.includes('Naked Single'));
+});
+
+// Real puzzle that requires Pointing Pair + Box-Line Reduction chain
+// to produce the first placeable cell. Regression test for the
+// "engine looks stuck on hard puzzles" bug.
+test('nextHint chains Pointing Pair and Box-Line Reduction to a placement', () => {
+  const board = [
+    1,0,4, 0,9,0, 5,0,0,
+    0,6,8, 3,0,1, 0,0,2,
+    0,0,0, 0,0,0, 0,0,0,
+    0,0,0, 0,6,0, 3,5,0,
+    9,0,0, 0,0,2, 6,0,7,
+    0,0,6, 0,0,0, 0,0,0,
+    6,0,5, 0,0,9, 0,3,1,
+    0,0,0, 0,2,0, 0,0,8,
+    8,0,0, 1,7,0, 0,0,5,
+  ];
+  const hint = nextHint(board);
+  const solution = solve(board);
+
+  assert.ok(hint, 'hint should not be null');
+  assert.equal(board[hint.cell], 0, 'hint cell should be empty');
+  assert.equal(hint.value, solution[hint.cell], 'hint value must match unique solution');
+  assert.ok(
+    ['pointing-pair', 'box-line-reduction', 'chain'].includes(hint.technique),
+    `technique must be a chain technique, got: ${hint.technique}`,
+  );
+  assert.ok(hint.highlights.includes(hint.cell), 'highlights must include target cell');
+  assert.ok(hint.message.ja.length > 0 && hint.message.en.length > 0);
+});
+
+test('solveLogically solves Pointing Pair + Box-Line Reduction puzzle and reports tier >= 3', () => {
+  const board = [
+    1,0,4, 0,9,0, 5,0,0,
+    0,6,8, 3,0,1, 0,0,2,
+    0,0,0, 0,0,0, 0,0,0,
+    0,0,0, 0,6,0, 3,5,0,
+    9,0,0, 0,0,2, 6,0,7,
+    0,0,6, 0,0,0, 0,0,0,
+    6,0,5, 0,0,9, 0,3,1,
+    0,0,0, 0,2,0, 0,0,8,
+    8,0,0, 1,7,0, 0,0,5,
+  ];
+  const res = solveLogically(board, 5);
+  assert.equal(res.solved, true);
+  assert.ok(res.maxTier >= 3, `expected maxTier >= 3, got ${res.maxTier}`);
+  assert.equal(solveLogically(board, 2).solved, false);
+});
+
+test('solveLogically rejects invalid board', () => {
+  const board = emptyBoard();
+  board[0] = 5;
+  board[1] = 5;
+  const res = solveLogically(board, 5);
+  assert.equal(res.solved, false);
 });

@@ -18,7 +18,10 @@
       <p id="subtitle"></p>
       <div class="top-controls">
         <button id="new-game-btn" type="button" class="primary"></button>
+        <button id="check-btn" type="button" class="secondary"></button>
         <button id="hint-btn" type="button" class="secondary"></button>
+        <button id="undo-btn" type="button" class="secondary" disabled></button>
+        <button id="notes-btn" type="button" class="secondary" aria-pressed="false"></button>
         <div class="group">
           <label id="diff-label" for="diff-select"></label>
           <select id="diff-select">
@@ -30,6 +33,10 @@
         <div class="group">
           <input type="checkbox" id="highlight-toggle" checked />
           <label id="highlight-label" for="highlight-toggle"></label>
+        </div>
+        <div class="group">
+          <input type="checkbox" id="mistake-toggle" />
+          <label id="mistake-label" for="mistake-toggle"></label>
         </div>
         <div class="group">
           <label id="lang-label" for="lang-select"></label>

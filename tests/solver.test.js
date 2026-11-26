@@ -147,6 +147,18 @@ test('solve returns null for invalid puzzle', () => {
   assert.equal(solve(bad), null);
 });
 
+test('solve returns null for full invalid board', () => {
+  const bad = EASY_SOLUTION.slice();
+  bad[0] = bad[1]; // duplicate in row 0 with no empty cells
+  assert.equal(solve(bad), null);
+});
+
+test('countSolutions returns 0 for invalid board', () => {
+  const bad = EASY_SOLUTION.slice();
+  bad[0] = bad[1];
+  assert.equal(countSolutions(bad, 2), 0);
+});
+
 test('solve handles empty board', () => {
   const result = solve(emptyBoard());
   assert.ok(result !== null);

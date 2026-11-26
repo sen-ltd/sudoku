@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { generateCompleteBoard, generatePuzzle, rateDifficulty } from '../src/generator.js';
 import { isComplete, validate, countSolutions } from '../src/solver.js';
+import { solveLogically, nextHint } from '../src/hints.js';
 
 test('generateCompleteBoard produces valid complete board', () => {
   const board = generateCompleteBoard();
@@ -70,4 +71,43 @@ test('rateDifficulty hard for <28 clues', () => {
   const board = new Array(81).fill(0);
   for (let i = 0; i < 25; i++) board[i] = 1;
   assert.equal(rateDifficulty(board), 'hard');
+});
+
+test('generatePuzzle easy is solvable by singles only', () => {
+  for (let i = 0; i < 5; i++) {
+    const { puzzle } = generatePuzzle('easy');
+    const res = solveLogically(puzzle, 2);
+    assert.equal(res.solved, true, 'easy puzzle must be solvable by Naked/Hidden Singles only');
+    assert.equal(countSolutions(puzzle, 2), 1);
+  }
+});
+
+test('generatePuzzle medium is solvable without guessing or advanced solver techniques', () => {
+  for (let i = 0; i < 5; i++) {
+    const { puzzle } = generatePuzzle('medium');
+    const res = solveLogically(puzzle, 4);
+    assert.equal(res.solved, true, 'medium puzzle must be solvable within tier 4 techniques');
+    assert.equal(countSolutions(puzzle, 2), 1);
+  }
+});
+
+test('generatePuzzle hard stays within 22-27 clues and is human-solvable without solver fallback', () => {
+  for (let i = 0; i < 5; i++) {
+    const { puzzle, solution } = generatePuzzle('hard');
+    const clues = puzzle.filter(v => v !== 0).length;
+    assert.ok(clues >= 22 && clues <= 27, `expected 22-27 clues, got ${clues}`);
+    assert.equal(countSolutions(puzzle, 2), 1);
+
+    const res = solveLogically(puzzle, 5);
+    assert.equal(res.solved, true, 'hard puzzle must be solvable by human hint engine');
+
+    const b = puzzle.slice();
+    while (!isComplete(b)) {
+      const h = nextHint(b);
+      assert.ok(h, 'hint must not be null on generated hard puzzle');
+      assert.notEqual(h.technique, 'solver', 'generated hard puzzle must not require solver fallback');
+      assert.equal(h.value, solution[h.cell], 'hint must match unique solution');
+      b[h.cell] = h.value;
+    }
+  }
 });

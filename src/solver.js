@@ -76,6 +76,7 @@ export function conflicts(board, index, value) {
 }
 
 export function solve(board, maxSolutions = 1) {
+  if (!validate(board)) return null;
   const b = board.slice();
   const solutions = [];
   _solve(b, solutions, maxSolutions);
@@ -83,6 +84,7 @@ export function solve(board, maxSolutions = 1) {
 }
 
 export function countSolutions(board, max = 2) {
+  if (!validate(board)) return 0;
   const b = board.slice();
   const solutions = [];
   _solve(b, solutions, max);
