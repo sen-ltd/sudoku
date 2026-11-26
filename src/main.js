@@ -1,8 +1,8 @@
-import { validate, conflicts, isComplete, peers } from './solver.js';
-import { generatePuzzle } from './generator.js';
-import { nextHint } from './hints.js';
-import { launchConfetti } from './confetti.js';
-import { MESSAGES } from './i18n.js';
+import { validate, conflicts, isComplete, peers } from './solver.js?v=2';
+import { generatePuzzle } from './generator.js?v=2';
+import { nextHint } from './hints.js?v=2';
+import { launchConfetti } from './confetti.js?v=2';
+import { MESSAGES } from './i18n.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const PEERS_CACHE = Array.from({ length: 81 }, (_, i) => peers(i));

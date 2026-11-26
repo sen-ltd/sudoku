@@ -4,8 +4,8 @@
  * human-solvable puzzle matched to the requested difficulty tier.
  */
 
-import { countSolutions, emptyBoard, candidates, validate } from './solver.js';
-import { solveLogically } from './hints.js';
+import { countSolutions, emptyBoard, candidates, validate } from './solver.js?v=2';
+import { solveLogically } from './hints.js?v=2';
 
 function shuffle(arr) {
   for (let i = arr.length - 1; i > 0; i--) {

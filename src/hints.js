@@ -3,7 +3,7 @@
  * one step at a time with explanation text in ja/en.
  */
 
-import { candidates, rowOf, colOf, peers, validate, isComplete, solve } from './solver.js';
+import { candidates, rowOf, colOf, peers, validate, isComplete, solve } from './solver.js?v=2';
 
 const PEERS_CACHE = Array.from({ length: 81 }, (_, i) => peers(i));
 const UNITS = buildUnits();
